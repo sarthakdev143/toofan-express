@@ -1,0 +1,47 @@
+version: "3.9"
+
+# Development overrides — hot reload for all Python services
+services:
+  content-intake:
+    build: ./services/content-intake
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
+    volumes:
+      - ./services/content-intake:/app
+      - ./packages/shared:/app/shared
+    environment:
+      DATABASE_URL: postgresql+psycopg://toofan:toofan_dev@postgres:5432/toofan
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT: http://minio:9000
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  editorial-palette:
+    build: ./services/editorial-palette
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8002 --reload
+    volumes:
+      - ./services/editorial-palette:/app
+      - ./packages/shared:/app/shared
+    environment:
+      DATABASE_URL: postgresql+psycopg://toofan:toofan_dev@postgres:5432/toofan
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8002:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  layout-engine:
+    build: ./services/layout-engine
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8003 --reload
+    volumes:
+      - ./services/layout-engine:/app
+      - ./packages/shared:/app/shared
+    environment:
+      DATABASE_URL: postgresql+psycopg://toofan:toofan_dev@postgres:5432/toofan
+    ports:
+      - "8003:8003"

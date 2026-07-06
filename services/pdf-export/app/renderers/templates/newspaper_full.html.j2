@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>{{ newspaper_name }} - {{ city }} - {{ edition_date }}</title>
+<style>
+@page { size: {{ trim_width_mm }}mm {{ trim_height_mm }}mm; margin: 3mm 3mm 4mm 3mm;
+  @bottom-left { content: "RNI RAU/1979/1234"; font-family: serif; font-size: 4.5pt; color: #666; }
+  @bottom-center { content: "Printed & Published by Rajesh Sharma, Press Compound, Jaipur"; font-family: serif; font-size: 4.5pt; color: #666; }
+  @bottom-right { content: "Pg " counter(page); font-family: serif; font-size: 6pt; font-weight: bold; }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { font-family: "Liberation Serif", serif; color: #000; font-size: 6.5pt; line-height: 1.08; }
+.col-flow { column-count: 6; column-gap: 1.2mm; column-rule: 0.3pt solid #999; column-fill: balance; }
+.span-all { column-span: all; }
+.avoid { break-inside: avoid; }
+.story { margin-bottom: 0.5mm; padding-bottom: 0.5mm; border-bottom: 0.4pt solid #000; }
+.story:last-child { border-bottom: none; }
+
+/* Masthead */
+.masthead { border-bottom: 2pt solid #000; border-top: 2pt solid #000; padding: 0.8mm 0; margin-bottom: 0.5mm; }
+.mh-ears { display: flex; justify-content: space-between; border-bottom: 0.5pt solid #000; padding-bottom: 0.5mm; margin-bottom: 0.5mm; font-size: 5pt; }
+.mh-ear-l, .mh-ear-r { flex: 1; line-height: 1.1; } .mh-ear-r { text-align: right; }
+.mh-ear-c { text-align: center; border-left: 0.5pt solid #999; border-right: 0.5pt solid #999; padding: 0 1.5mm; }
+.mh-ear-c .wi { font-size: 9pt; font-weight: bold; color: #c2410c; } .mh-ear-c .wt { font-size: 7pt; font-weight: bold; }
+.mh-tr { display: flex; justify-content: space-between; align-items: center; padding: 0.2mm 0; }
+.mh-t { font-family: serif; font-size: 28pt; font-weight: 900; letter-spacing: -0.5pt; line-height: 0.9; text-align: center; flex: 1; text-transform: uppercase; font-style: italic; }
+.mh-f { flex: 0 0 18mm; font-size: 5pt; color: #444; line-height: 1.1; } .mh-fr { text-align: right; }
+.mh-m { display: flex; justify-content: space-between; border-top: 0.5pt solid #000; margin-top: 0.3mm; padding-top: 0.3mm; font-size: 5pt; color: #333; }
+.mh-m .c { text-align: center; font-weight: bold; text-transform: uppercase; }
+.mh-tag { text-align: center; font-style: italic; font-size: 6pt; color: #444; margin: 0.1mm 0 0.3mm 0; }
+
+/* Mini masthead */
+.mmh { display: flex; justify-content: space-between; border-bottom: 0.5pt solid #000; padding-bottom: 0.3mm; margin-bottom: 0.5mm; font-size: 5pt; color: #333; }
+.mmh .pn { font-weight: bold; font-size: 7pt; text-transform: uppercase; }
+
+/* Section header */
+.sh { background: #000; color: #fff; padding: 0.4mm 1.5mm; margin-bottom: 0.5mm; display: flex; justify-content: space-between; }
+.st { font-family: serif; font-size: 9pt; font-weight: 900; text-transform: uppercase; } .sf { font-size: 5pt; color: #ccc; }
+
+/* Ticker, market, breaking */
+.ticker { background: #1a1a1a; color: #fff; padding: 0.2mm 1.5mm; font-size: 5pt; font-weight: bold; margin-bottom: 0.5mm; }
+.ticker .sep { color: #fbbf24; margin: 0 0.8mm; }
+.mks { display: flex; background: #000; color: #fff; padding: 0.3mm 1mm; margin-bottom: 0.5mm; font-size: 5pt; }
+.mks .i { text-align: center; flex: 1; border-right: 0.3pt solid #555; } .mks .i:last-child { border-right: none; }
+.mks .i .n { font-weight: bold; color: #ccc; text-transform: uppercase; font-size: 4pt; } .mks .i .v { font-size: 7pt; font-weight: 900; }
+.mks .i .u { color: #4ade80; font-weight: bold; font-size: 4.5pt; } .mks .i .d { color: #f87171; font-weight: bold; font-size: 4.5pt; }
+.bb { background: #b91c1c; color: #fff; padding: 0.3mm 1.5mm; font-size: 6pt; font-weight: bold; text-transform: uppercase; margin-bottom: 0.5mm; }
+.bb .l { background: #000; padding: 0.1mm 1mm; margin-right: 0.8mm; font-weight: 900; }
+
+/* Story elements */
+.k { font-size: 4.5pt; font-weight: 900; text-transform: uppercase; color: #fff; background: #b91c1c; padding: 0.1mm 0.8mm; display: inline-block; margin-bottom: 0.3mm; }
+.fl { font-size: 4.5pt; font-weight: 900; text-transform: uppercase; background: #1a1a1a; color: #fff; padding: 0.1mm 0.8mm; display: inline-block; margin-bottom: 0.3mm; }
+.dl { font-weight: 900; text-transform: uppercase; }
+.hf { font-family: serif; font-size: 15pt; font-weight: 900; line-height: 0.95; margin-bottom: 0.2mm; letter-spacing: -0.3pt; }
+.hm { font-family: serif; font-size: 10pt; font-weight: 900; line-height: 0.95; margin-bottom: 0.2mm; }
+.hs { font-family: serif; font-size: 8pt; font-weight: 900; line-height: 0.98; margin-bottom: 0.15mm; }
+.hb { font-family: serif; font-size: 6.5pt; font-weight: bold; line-height: 1.0; margin-bottom: 0.1mm; }
+.sub { font-size: 6.5pt; font-weight: bold; color: #333; margin-bottom: 0.3mm; line-height: 1.05; font-style: italic; }
+.bl { font-size: 4.5pt; font-weight: bold; text-transform: uppercase; color: #444; margin-bottom: 0.3mm; padding: 0.15mm 0; border-top: 0.3pt solid #999; border-bottom: 0.3pt solid #999; }
+.bt { text-align: justify; hyphens: auto; font-size: 6.5pt; line-height: 1.08; }
+.bt p { margin-bottom: 0.3mm; text-indent: 1.5mm; } .bt p:first-child { text-indent: 0; }
+.b3 { column-count: 3; column-gap: 1.2mm; column-rule: 0.3pt solid #999; text-align: justify; hyphens: auto; font-size: 6.5pt; line-height: 1.08; }
+.b3 p { margin-bottom: 0.3mm; text-indent: 1.5mm; } .b3 p:first-child { text-indent: 0; }
+.b2 { column-count: 2; column-gap: 1.2mm; column-rule: 0.3pt solid #999; text-align: justify; hyphens: auto; font-size: 6.5pt; line-height: 1.08; }
+.b2 p { margin-bottom: 0.3mm; text-indent: 1.5mm; } .b2 p:first-child { text-indent: 0; }
+
+/* Photo */
+.ph { margin: 0.2mm 0 0.3mm 0; } .ph img { width: 100%; display: block; }
+.ph .cap { font-size: 4.5pt; color: #333; margin-top: 0.1mm; line-height: 1.05; border-top: 0.3pt solid #999; padding-top: 0.1mm; }
+.ph .cap strong { color: #000; }
+
+/* Must Read rail */
+.mrr { border: 0.5pt solid #000; } .mrr .rh { background: #b91c1c; color: #fff; font-size: 6pt; font-weight: 900; text-transform: uppercase; text-align: center; padding: 0.2mm; }
+.mrr .rb { padding: 0.4mm 0.8mm; border-bottom: 0.3pt solid #ccc; } .mrr .rb:last-child { border-bottom: none; }
+.mrr .rb .h { font-size: 5.5pt; font-weight: bold; line-height: 1.02; margin-bottom: 0.1mm; }
+.mrr .rb .b { font-size: 5pt; line-height: 1.1; text-align: justify; }
+
+/* Infographic */
+.ig { border: 0.5pt solid #000; } .ig .t { font-size: 6pt; font-weight: 900; text-transform: uppercase; text-align: center; background: #b91c1c; color: #fff; padding: 0.2mm; }
+.ig .r { display: flex; justify-content: space-between; font-size: 5pt; padding: 0.15mm 0.8mm; border-bottom: 0.3pt solid #ccc; }
+.ig .r .l { color: #555; } .ig .r .v { font-weight: bold; } .ig .r:last-child { border-bottom: none; }
+
+/* Data table */
+.dt { width: 100%; border-collapse: collapse; font-size: 5pt; }
+.dt th { background: #000; color: #fff; padding: 0.3mm; text-align: left; font-weight: bold; }
+.dt td { padding: 0.2mm 0.3mm; border-bottom: 0.3pt solid #ccc; }
+.dt .up { color: #166534; font-weight: bold; } .dt .dn { color: #991b1b; font-weight: bold; }
+
+/* Scorecard */
+.sc { border: 0.5pt solid #000; padding: 0.5mm; margin-bottom: 0.5mm; }
+.sc .sh2 { background: #1a1a1a; color: #fff; font-size: 5pt; font-weight: 900; text-transform: uppercase; padding: 0.2mm; margin-bottom: 0.3mm; }
+.sc .sr { font-size: 5pt; padding: 0.1mm 0; border-bottom: 0.3pt dotted #ccc; } .sc .sr:last-child { border-bottom: none; }
+.sc .res { font-size: 5.5pt; font-weight: bold; color: #b91c1c; margin-top: 0.2mm; }
+
+/* Weather box */
+.wb { border: 0.5pt solid #000; } .wb .wt { background: #0284c7; color: #fff; font-size: 6pt; font-weight: 900; text-align: center; padding: 0.2mm; }
+.wb .wr { display: flex; justify-content: space-between; font-size: 5pt; padding: 0.15mm 0.8mm; border-bottom: 0.3pt solid #ccc; }
+.wb .wr .c { font-weight: bold; } .wb .wr:last-child { border-bottom: none; }
+
+/* Events box */
+.eb { border: 0.5pt solid #000; } .eb .et { background: #166534; color: #fff; font-size: 6pt; font-weight: 900; text-align: center; padding: 0.2mm; }
+.eb .ei { font-size: 5pt; padding: 0.15mm 0.8mm; border-bottom: 0.3pt solid #ccc; line-height: 1.1; }
+
+/* TV schedule */
+.tv { border: 0.5pt solid #000; } .tv .tt { background: #7c3aed; color: #fff; font-size: 6pt; font-weight: 900; text-align: center; padding: 0.2mm; }
+.tv .tr { display: flex; justify-content: space-between; font-size: 5pt; padding: 0.1mm 0.8mm; border-bottom: 0.3pt solid #ccc; }
+.tv .tr .time { font-weight: bold; } .tv .tr:last-child { border-bottom: none; }
+
+/* Opinion */
+.op { font-size: 7pt; line-height: 1.15; text-align: justify; }
+.op .by { font-size: 5pt; font-weight: bold; text-transform: uppercase; color: #b91c1c; margin-bottom: 0.3mm; }
+
+/* Pull quote */
+.pq { padding: 0.8mm; border-top: 1.5pt double #000; border-bottom: 1.5pt double #000; text-align: center; font-size: 8pt; font-style: italic; font-weight: bold; line-height: 1.05; }
+.pq .a { font-size: 4.5pt; font-style: normal; font-weight: bold; text-transform: uppercase; color: #666; margin-top: 0.2mm; }
+
+/* Briefs strip */
+.bs { display: flex; border-top: 0.5pt solid #000; border-bottom: 0.5pt solid #000; padding: 0.3mm 0; }
+.bc { flex: 1; padding: 0 0.8mm; border-right: 0.3pt solid #ccc; } .bc:last-child { border-right: none; }
+.bc .h { font-size: 5.5pt; font-weight: bold; line-height: 1.02; margin-bottom: 0.1mm; }
+.bc .b { font-size: 5pt; line-height: 1.1; text-align: justify; }
+
+/* Classified */
+.cb { border: 0.5pt solid #000; } .cb .ch { background: #1a1a1a; color: #fff; font-size: 6pt; font-weight: 900; text-transform: uppercase; text-align: center; padding: 0.2mm; }
+.cb .cc { font-size: 5pt; font-weight: 900; text-transform: uppercase; color: #b91c1c; border-bottom: 0.3pt solid #ccc; padding: 0.3mm 0.8mm 0.1mm; margin-top: 0.3mm; }
+.cb .ci { font-size: 4.5pt; padding: 0.1mm 0.8mm; line-height: 1.1; border-bottom: 0.2pt dotted #eee; } .cb .ci:last-child { border-bottom: none; }
+
+/* Ads */
+.al { font-size: 4pt; text-transform: uppercase; color: #999; text-align: center; letter-spacing: 0.8pt; margin-bottom: 0.1mm; }
+.al-ad { padding: 1.2mm; border: 0.8pt solid #000; background: #FFF4D6; text-align: center; }
+.al-ad .an { font-family: serif; font-size: 14pt; font-weight: 900; color: #F0B400; text-transform: uppercase; }
+.al-ad .at { font-size: 9pt; font-weight: bold; margin-bottom: 0.3mm; } .al-ad .ab { font-size: 6pt; line-height: 1.15; margin: 0 auto 0.3mm auto; max-width: 85%; }
+.al-ad .ac { font-size: 6pt; font-weight: bold; color: #F0B400; border-top: 0.5pt solid #F0B400; padding-top: 0.3mm; margin-top: 0.3mm; }
+.am-ad { padding: 0.8mm; border: 0.8pt solid #DC2626; background: #FEF3C7; text-align: center; }
+.am-ad .an { font-family: serif; font-size: 8pt; font-weight: 900; color: #DC2626; text-transform: uppercase; }
+.am-ad .at { font-size: 7pt; font-weight: bold; margin-bottom: 0.2mm; } .am-ad .ab { font-size: 5.5pt; line-height: 1.1; margin-bottom: 0.2mm; } .am-ad .ac { font-size: 5pt; font-weight: bold; color: #DC2626; }
+
+.pb { break-before: page; }
+</style>
+</head>
+<body>
+
+{% for page in pages %}
+{% if not loop.first %}<div class="pb"></div>{% endif %}
+<div class="col-flow">
+
+{% if page.layout_type == 'front_page' %}
+<!-- ====== P1: FRONT PAGE ====== -->
+<div class="masthead span-all">
+  <div class="mh-ears">
+    <div class="mh-ear-l"><strong>VOL. {{ volume }} | NO. 213</strong><br/>{{ num_pages }} Pg, {{ price }}</div>
+    <div class="mh-ear-c"><div class="wi">&#9728;</div><div class="wt">34&deg;/24&deg;</div><div style="font-size:4pt;color:#666;">CLOUDY</div></div>
+    <div class="mh-ear-r"><strong>toofanexpress.in</strong><br/>@toofanexpress</div>
+  </div>
+  <div class="mh-tr"><div class="mh-f">EST. 1979<br/>JAIPUR</div><div class="mh-t">{{ newspaper_name }}</div><div class="mh-f mh-fr">{{ edition_date|upper }}<br/>{{ city|upper }} ED.</div></div>
+  <div class="mh-tag">{{ tagline }}</div>
+  <div class="mh-m"><div>RNI RAU/1979/1234</div><div class="c">{{ edition_date }}</div><div style="text-align:right;">Jaipur</div></div>
+</div>
+<div class="bb span-all"><span class="l">&#9679; BREAKING</span>{{ page.lead_story.headline }}</div>
+<div class="ticker span-all">{% for item in page.ticker_items %}{{ item }}{% if not loop.last %}<span class="sep">&#9670;</span>{% endif %}{% endfor %}</div>
+<div class="mks span-all"><div class="i"><div class="n">SENSEX</div><div class="v">73,425</div><div class="u">&#9650;+1.2%</div></div><div class="i"><div class="n">NIFTY</div><div class="v">22,180</div><div class="u">&#9650;+0.9%</div></div><div class="i"><div class="n">USD/INR</div><div class="v">83.12</div><div class="d">&#9660;-0.1%</div></div><div class="i"><div class="n">GOLD</div><div class="v">71,200</div><div class="u">&#9650;+0.4%</div></div><div class="i"><div class="n">CRUDE</div><div class="v">$82.4</div><div class="d">&#9660;-0.6%</div></div><div class="i"><div class="n">SILVER</div><div class="v">82,500</div><div class="u">&#9650;+0.3%</div></div></div>
+
+<div class="story span-all">
+  <span class="k">{{ page.lead_story.category }} &middot; Lead</span>
+  <h1 class="hf">{{ page.lead_story.headline }}</h1>
+  <p class="sub">{{ page.lead_story.subhead }}</p>
+  <div class="bl"><span class="dl">{{ page.lead_story.dateline }}:</span> By {{ page.lead_story.byline }}</div>
+  <div class="ph"><img src="https://picsum.photos/seed/lead{{ page.page_number }}/500/100" alt=""/><div class="cap"><strong>Above:</strong> CM addresses Assembly. <em>Staff Photo</em></div></div>
+  <div class="b3">{% for p in page.lead_story.body.split('\n\n')[:4] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}<p style="font-size:5pt;color:#666;text-indent:0;">&#9656; Contd. on P2</p></div>
+</div>
+
+<div class="story">
+  <span class="fl">{{ page.side_stories[0].category }}</span>
+  <h2 class="hs">{{ page.side_stories[0].headline }}</h2>
+  <div class="ph"><img src="https://picsum.photos/seed/s1{{ page.page_number }}/200/60" alt=""/><div class="cap"><strong>JODHPUR:</strong> Solar park. <em>PTI</em></div></div>
+  <div class="bl"><span class="dl">{{ page.side_stories[0].dateline }}:</span> {{ page.side_stories[0].byline }}</div>
+  <div class="bt">{% for p in page.side_stories[0].body.split('\n\n')[:4] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+
+<div class="mrr avoid">
+  <div class="rh">&#9632; Must Read</div>
+  {% for brief in page.must_read_briefs[:6] %}<div class="rb"><div class="h">{{ brief.headline }}</div><div class="b">{{ brief.body }}</div></div>{% endfor %}
+</div>
+
+<div class="story">
+  <span class="fl">{{ page.side_stories[1].category }}</span>
+  <h2 class="hs">{{ page.side_stories[1].headline }}</h2>
+  <div class="ph"><img src="https://picsum.photos/seed/s2{{ page.page_number }}/200/60" alt=""/><div class="cap"><strong>BRISBANE:</strong> Indian team. <em>AP</em></div></div>
+  <div class="bl"><span class="dl">{{ page.side_stories[1].dateline }}:</span> {{ page.side_stories[1].byline }}</div>
+  <div class="bt">{% for p in page.side_stories[1].body.split('\n\n')[:4] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+
+<div class="ig avoid">
+  <div class="t">&#9632; {{ page.infographic_title }}</div>
+  {% for row in page.infographic_rows %}<div class="r"><span class="l">{{ row.0 }}</span><span class="v">{{ row.1 }}</span></div>{% endfor %}
+</div>
+
+{% for brief in page.must_read_briefs[6:] %}
+<div class="story"><h3 class="hb">{{ brief.headline }}</h3><div class="bt"><p>{{ brief.body }}</p></div></div>
+{% endfor %}
+
+<div class="am-ad avoid">
+  <div class="an">{{ page.sidebar_ad.advertiser }}</div>
+  <div class="at">{{ page.sidebar_ad.tagline }}</div>
+  <div class="ab">{{ page.sidebar_ad.body }}</div>
+  <div class="ac">{{ page.sidebar_ad.contact }}</div>
+</div>
+
+<div class="cb avoid">
+  <div class="ch">&#9632; Classifieds</div>
+  <div class="cc">Property</div>{% for cls in page.classifieds[:2] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Education</div>{% for cls in page.classifieds[2:4] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Jobs</div>{% for cls in page.classifieds[4:6] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+</div>
+
+<div class="bs span-all">
+  <div class="bc"><div class="h">Petrol cut Rs 1.20</div><div class="b">Petrol reduced by Rs 1.20, diesel by 90p.</div></div>
+  <div class="bc"><div class="h">Monsoon covers India</div><div class="b">Monsoon 6 days early. Raj 12% above normal.</div></div>
+  <div class="bc"><div class="h">CBSE results Aug 1</div><div class="b">Class 12 results on cbse.gov.in at 10am.</div></div>
+  <div class="bc"><div class="h">Cabinet expansion</div><div class="b">CM to induct 8 new ministers before session.</div></div>
+  <div class="bc"><div class="h">CET Nov 9-10</div><div class="b">RPSC CET for 8,400 posts. Apply Aug 15.</div></div>
+  <div class="bc"><div class="h">Lit Fest Jan 22-26</div><div class="b">350 speakers, 4 Nobel laureates confirmed.</div></div>
+</div>
+
+<div class="al span-all">&#9632; Advertisement</div>
+<div class="al-ad span-all"><div class="an">{{ page.bottom_ad.advertiser }}</div><div class="at">{{ page.bottom_ad.tagline }}</div><div class="ab">{{ page.bottom_ad.body }}</div><div class="ac">{{ page.bottom_ad.contact }}</div></div>
+
+
+{% elif page.layout_type == 'national_page' %}
+<!-- ====== P2: NATIONAL - two equal features + scorecard + weather ====== -->
+<div class="mmh span-all"><div class="pn">{{ newspaper_name }}</div><div>{{ city|upper }} ED | {{ edition_date }}</div><div>Page {{ page.page_number }}</div></div>
+<div class="sh span-all"><div class="st">{{ page.section }}</div><div class="sf">{{ edition_date }}</div></div>
+
+<!-- Feature 1: full width with 2-col body -->
+<div class="story span-all">
+  <span class="k">{{ page.feature_1.category }}</span>
+  <h1 class="hm">{{ page.feature_1.headline }}</h1>
+  <p class="sub">{{ page.feature_1.subhead }}</p>
+  <div class="bl"><span class="dl">{{ page.feature_1.dateline }}:</span> By {{ page.feature_1.byline }}</div>
+  <div class="b2">{% for p in page.feature_1.body.split('\n\n')[:5] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+
+<!-- Feature 2: full width with 2-col body -->
+<div class="story span-all">
+  <span class="k">{{ page.feature_2.category }}</span>
+  <h1 class="hm">{{ page.feature_2.headline }}</h1>
+  <p class="sub">{{ page.feature_2.subhead }}</p>
+  <div class="bl"><span class="dl">{{ page.feature_2.dateline }}:</span> By {{ page.feature_2.byline }}</div>
+  <div class="b2">{% for p in page.feature_2.body.split('\n\n')[:5] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+
+<!-- Side stories flow -->
+{% for story in page.side_stories %}
+<div class="story">
+  <span class="fl">{{ story.category }}</span>
+  <h2 class="hs">{{ story.headline }}</h2>
+  <div class="bl"><span class="dl">{{ story.dateline }}:</span> {{ story.byline }}</div>
+  <div class="bt">{% for p in story.body.split('\n\n')[:3] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+{% endfor %}
+
+<!-- Scorecard -->
+<div class="sc avoid">
+  <div class="sh2">&#9632; {{ page.scores[0].sport }} Scorecard</div>
+  <div style="font-size:5.5pt;font-weight:bold;margin-bottom:0.2mm;">{{ page.scores[0].match }}</div>
+  <div style="font-size:4.5pt;color:#666;margin-bottom:0.3mm;">{{ page.scores[0].venue }}</div>
+  {% for line in page.scores[0].lines %}<div class="sr">{{ line }}</div>{% endfor %}
+  <div class="res">{{ page.scores[0].result }}</div>
+  <div style="font-size:4.5pt;margin-top:0.2mm;">MOM: {{ page.scores[0].pom }}</div>
+</div>
+
+<!-- Weather box -->
+<div class="wb avoid">
+  <div class="wt">&#9632; Weather Forecast</div>
+  {% for city_name, temp, cond in page.weather %}<div class="wr"><span class="c">{{ city_name }}</span><span>{{ temp }}&deg;C</span><span>{{ cond }}</span></div>{% endfor %}
+</div>
+
+<!-- Briefs -->
+{% for brief in page.must_read_briefs %}
+<div class="story"><h3 class="hb">{{ brief.headline }}</h3><div class="bt"><p>{{ brief.body }}</p></div></div>
+{% endfor %}
+
+<!-- Classifieds -->
+<div class="cb avoid">
+  <div class="ch">&#9632; Classifieds</div>
+  <div class="cc">Property</div>{% for cls in page.classifieds[:3] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Vehicles</div>{% for cls in page.classifieds[3:6] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Services</div>{% for cls in page.classifieds[6:9] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Jobs</div>{% for cls in page.classifieds[9:12] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+</div>
+
+<!-- P2: NO bottom banner ad. Instead: vertical sidebar ad flowing in columns + more content -->
+<div class="am-ad avoid">
+  <div class="an">{{ page.bottom_ad.advertiser }}</div>
+  <div class="at">{{ page.bottom_ad.tagline }}</div>
+  <div class="ab">{{ page.bottom_ad.body }}</div>
+  <div class="ac">{{ page.bottom_ad.contact }}</div>
+</div>
+
+<!-- More briefs to fill the space where the banner ad was -->
+{% for brief in page.must_read_briefs[8:] %}
+<div class="story"><h3 class="hb">{{ brief.headline }}</h3><div class="bt"><p>{{ brief.body }}</p></div></div>
+{% endfor %}
+
+{% elif page.layout_type == 'business_page' %}
+<!-- ====== P3: BUSINESS - lead + data tables ====== -->
+<div class="mmh span-all"><div class="pn">{{ newspaper_name }}</div><div>{{ city|upper }} ED | {{ edition_date }}</div><div>Page {{ page.page_number }}</div></div>
+<div class="sh span-all"><div class="st">{{ page.section }}</div><div class="sf">{{ edition_date }}</div></div>
+
+<div class="story span-all">
+  <span class="k">{{ page.lead_story.category }} &middot; Lead</span>
+  <h1 class="hm">{{ page.lead_story.headline }}</h1>
+  <p class="sub">{{ page.lead_story.subhead }}</p>
+  <div class="bl"><span class="dl">{{ page.lead_story.dateline }}:</span> By {{ page.lead_story.byline }}</div>
+  <div class="ph"><img src="https://picsum.photos/seed/biz{{ page.page_number }}/500/120" alt=""/><div class="cap"><strong>JODHPUR:</strong> Solar park inauguration. <em>PTI</em></div></div>
+  <div class="b3">{% for p in page.lead_story.body.split('\n\n') %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+
+<!-- Market sector table - full width -->
+<div class="avoid span-all" style="margin-bottom:0.5mm;">
+<table class="dt">
+  <tr><th colspan="4" style="text-align:center;font-size:6pt;">&#9632; SECTORAL INDICES &mdash; NSE</th></tr>
+  <tr><th>Sector</th><th>Value</th><th>Change</th><th>Trend</th></tr>
+  {% for name, val, chg in page.sectors %}
+  <tr><td style="font-weight:bold;">{{ name }}</td><td>{{ val }}</td><td class="{{ 'up' if '+' in chg else 'dn' }}">{{ chg }}</td><td>{{ '&#9650;' if '+' in chg else '&#9660;' }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<!-- Side stories -->
+{% for story in page.side_stories %}
+<div class="story">
+  <span class="fl">{{ story.category }}</span>
+  <h2 class="hs">{{ story.headline }}</h2>
+  <div class="bl"><span class="dl">{{ story.dateline }}:</span> {{ story.byline }}</div>
+  <div class="bt">{% for p in story.body.split('\n\n')[:3] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+{% endfor %}
+
+<!-- Commodities table -->
+<div class="avoid">
+<table class="dt">
+  <tr><th colspan="3" style="text-align:center;font-size:5.5pt;">&#9632; Commodities</th></tr>
+  {% for name, val, chg in page.commodities %}
+  <tr><td>{{ name }}</td><td>{{ val }}</td><td class="{{ 'up' if '+' in chg else 'dn' }}">{{ chg }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<!-- Currency table -->
+<div class="avoid">
+<table class="dt">
+  <tr><th colspan="3" style="text-align:center;font-size:5.5pt;">&#9632; Currency Rates</th></tr>
+  {% for name, val, chg in page.currencies %}
+  <tr><td>{{ name }}</td><td>{{ val }}</td><td class="{{ 'up' if '+' in chg else 'dn' }}">{{ chg }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<!-- Briefs -->
+{% for brief in page.must_read_briefs %}
+<div class="story"><h3 class="hb">{{ brief.headline }}</h3><div class="bt"><p>{{ brief.body }}</p></div></div>
+{% endfor %}
+
+<!-- Classifieds -->
+<div class="cb avoid">
+  <div class="ch">&#9632; Classifieds</div>
+  <div class="cc">Property</div>{% for cls in page.classifieds[:2] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Education</div>{% for cls in page.classifieds[2:4] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Jobs</div>{% for cls in page.classifieds[4:6] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+</div>
+
+<!-- P3: NO bottom banner. Ad flows inline as a small box + more content fills -->
+<div class="am-ad avoid">
+  <div class="an">{{ page.bottom_ad.advertiser }}</div>
+  <div class="at">{{ page.bottom_ad.tagline }}</div>
+  <div class="ab">{{ page.bottom_ad.body }}</div>
+  <div class="ac">{{ page.bottom_ad.contact }}</div>
+</div>
+
+{% for brief in page.must_read_briefs[8:] %}
+<div class="story"><h3 class="hb">{{ brief.headline }}</h3><div class="bt"><p>{{ brief.body }}</p></div></div>
+{% endfor %}
+
+<!-- Classifieds fill the bottom instead of an ad -->
+<div class="cb avoid">
+  <div class="ch">&#9632; Classifieds</div>
+  <div class="cc">Property</div>{% for cls in page.classifieds[:2] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Services</div>{% for cls in page.classifieds[2:4] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+</div>
+
+
+{% elif page.layout_type == 'sports_page' %}
+<!-- ====== P4: SPORTS - 3 equal stories with photos + scorecards ====== -->
+<div class="mmh span-all"><div class="pn">{{ newspaper_name }}</div><div>{{ city|upper }} ED | {{ edition_date }}</div><div>Page {{ page.page_number }}</div></div>
+<div class="sh span-all"><div class="st">{{ page.section }}</div><div class="sf">{{ edition_date }}</div></div>
+
+<!-- Story 1: full width with photo + 2-col body -->
+<div class="story span-all">
+  <span class="k">{{ page.story_1.category }}</span>
+  <h1 class="hm">{{ page.story_1.headline }}</h1>
+  <p class="sub">{{ page.story_1.subhead }}</p>
+  <div class="bl"><span class="dl">{{ page.story_1.dateline }}:</span> By {{ page.story_1.byline }}</div>
+  <div class="ph"><img src="https://picsum.photos/seed/sp1{{ page.page_number }}/500/130" alt=""/><div class="cap"><strong>BRISBANE:</strong> Indian team celebrates. <em>AP Photo</em></div></div>
+  <div class="b2">{% for p in page.story_1.body.split('\n\n')[:5] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+
+<!-- Scorecard 1 -->
+<div class="sc avoid">
+  <div class="sh2">&#9632; {{ page.scores[0].sport }}</div>
+  <div style="font-size:5pt;font-weight:bold;">{{ page.scores[0].match }}</div>
+  <div style="font-size:4pt;color:#666;">{{ page.scores[0].venue }}</div>
+  {% for line in page.scores[0].lines %}<div class="sr">{{ line }}</div>{% endfor %}
+  <div class="res">{{ page.scores[0].result }}</div>
+  <div style="font-size:4pt;">MOM: {{ page.scores[0].pom }}</div>
+</div>
+
+<!-- Story 2: full width with photo -->
+<div class="story span-all">
+  <span class="fl">{{ page.story_2.category }}</span>
+  <h2 class="hm">{{ page.story_2.headline }}</h2>
+  <p class="sub">{{ page.story_2.subhead }}</p>
+  <div class="bl"><span class="dl">{{ page.story_2.dateline }}:</span> {{ page.story_2.byline }}</div>
+  <div class="ph"><img src="https://picsum.photos/seed/sp2{{ page.page_number }}/400/80" alt=""/><div class="cap"><strong>ZURICH:</strong> Neeraj Chopra. <em>Reuters</em></div></div>
+  <div class="bt">{% for p in page.story_2.body.split('\n\n')[:4] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+
+<!-- Scorecard 2 -->
+<div class="sc avoid">
+  <div class="sh2">&#9632; {{ page.scores[1].sport }}</div>
+  <div style="font-size:5pt;font-weight:bold;">{{ page.scores[1].match }}</div>
+  <div style="font-size:4pt;color:#666;">{{ page.scores[1].venue }}</div>
+  {% for line in page.scores[1].lines %}<div class="sr">{{ line }}</div>{% endfor %}
+  <div class="res">{{ page.scores[1].result }}</div>
+  <div style="font-size:4pt;">MOM: {{ page.scores[1].pom }}</div>
+</div>
+
+<!-- Story 3: flows in columns -->
+<div class="story">
+  <span class="fl">{{ page.story_3.category }}</span>
+  <h2 class="hs">{{ page.story_3.headline }}</h2>
+  <div class="bl"><span class="dl">{{ page.story_3.dateline }}:</span> {{ page.story_3.byline }}</div>
+  <div class="bt">{% for p in page.story_3.body.split('\n\n')[:3] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+
+<!-- Scorecard 3 -->
+<div class="sc avoid">
+  <div class="sh2">&#9632; {{ page.scores[2].sport }}</div>
+  <div style="font-size:5pt;font-weight:bold;">{{ page.scores[2].match }}</div>
+  <div style="font-size:4pt;color:#666;">{{ page.scores[2].venue }}</div>
+  {% for line in page.scores[2].lines %}<div class="sr">{{ line }}</div>{% endfor %}
+  <div class="res">{{ page.scores[2].result }}</div>
+  <div style="font-size:4pt;">MOM: {{ page.scores[2].pom }}</div>
+</div>
+
+<!-- Sports briefs -->
+{% for brief in page.must_read_briefs %}
+<div class="story"><h3 class="hb">{{ brief.headline }}</h3><div class="bt"><p>{{ brief.body }}</p></div></div>
+{% endfor %}
+
+<!-- Side stories -->
+{% for story in page.side_stories %}
+<div class="story">
+  <span class="fl">{{ story.category }}</span>
+  <h2 class="hs">{{ story.headline }}</h2>
+  <div class="bl"><span class="dl">{{ story.dateline }}:</span> {{ story.byline }}</div>
+  <div class="bt">{% for p in story.body.split('\n\n')[:2] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+{% endfor %}
+
+<!-- Classifieds -->
+<div class="cb avoid">
+  <div class="ch">&#9632; Classifieds</div>
+  <div class="cc">Property</div>{% for cls in page.classifieds[:2] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Jobs</div>{% for cls in page.classifieds[2:4] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Services</div>{% for cls in page.classifieds[4:6] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+</div>
+
+<!-- P4: NO bottom banner. Inline small ad + more briefs -->
+<div class="am-ad avoid">
+  <div class="an">{{ page.bottom_ad.advertiser }}</div>
+  <div class="at">{{ page.bottom_ad.tagline }}</div>
+  <div class="ab">{{ page.bottom_ad.body }}</div>
+  <div class="ac">{{ page.bottom_ad.contact }}</div>
+</div>
+
+{% for brief in page.must_read_briefs[10:] %}
+<div class="story"><h3 class="hb">{{ brief.headline }}</h3><div class="bt"><p>{{ brief.body }}</p></div></div>
+{% endfor %}
+
+
+{% elif page.layout_type == 'city_page' %}
+<!-- ====== P5: CITY - classifieds-dominant + weather + events ====== -->
+<div class="mmh span-all"><div class="pn">{{ newspaper_name }}</div><div>{{ city|upper }} ED | {{ edition_date }}</div><div>Page {{ page.page_number }}</div></div>
+<div class="sh span-all"><div class="st">{{ page.section }}</div><div class="sf">{{ edition_date }}</div></div>
+
+<!-- Lead story: full width -->
+<div class="story span-all">
+  <span class="k">{{ page.lead_story.category }}</span>
+  <h1 class="hm">{{ page.lead_story.headline }}</h1>
+  <p class="sub">{{ page.lead_story.subhead }}</p>
+  <div class="bl"><span class="dl">{{ page.lead_story.dateline }}:</span> By {{ page.lead_story.byline }}</div>
+  <div class="ph"><img src="https://picsum.photos/seed/city{{ page.page_number }}/500/100" alt=""/><div class="cap"><strong>JAIPUR:</strong> Metro Phase 2 route. <em>Staff Photo</em></div></div>
+  <div class="b2">{% for p in page.lead_story.body.split('\n\n')[:4] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+
+<!-- Side stories flow -->
+{% for story in page.side_stories %}
+<div class="story">
+  <span class="fl">{{ story.category }}</span>
+  <h2 class="hs">{{ story.headline }}</h2>
+  <div class="bl"><span class="dl">{{ story.dateline }}:</span> {{ story.byline }}</div>
+  <div class="bt">{% for p in story.body.split('\n\n')[:3] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+{% endfor %}
+
+<!-- Weather box -->
+<div class="wb avoid">
+  <div class="wt">&#9632; Rajasthan Weather</div>
+  {% for city_name, temp, cond in page.weather %}<div class="wr"><span class="c">{{ city_name }}</span><span>{{ temp }}&deg;C</span><span>{{ cond }}</span></div>{% endfor %}
+</div>
+
+<!-- Events listing -->
+<div class="eb avoid">
+  <div class="et">&#9632; Upcoming Events</div>
+  {% for event in page.events %}<div class="ei">{{ event }}</div>{% endfor %}
+</div>
+
+<!-- Briefs -->
+{% for brief in page.must_read_briefs %}
+<div class="story"><h3 class="hb">{{ brief.headline }}</h3><div class="bt"><p>{{ brief.body }}</p></div></div>
+{% endfor %}
+
+<!-- Classifieds box 1 -->
+<div class="cb avoid">
+  <div class="ch">&#9632; Classifieds</div>
+  <div class="cc">Property</div>{% for cls in page.classifieds[:3] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Education</div>{% for cls in page.classifieds[3:6] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Matrimonial</div>{% for cls in page.classifieds[6:8] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+</div>
+
+<!-- Classifieds box 2 -->
+<div class="cb avoid">
+  <div class="ch">&#9632; More Classifieds</div>
+  <div class="cc">Vehicles</div>{% for cls in page.classifieds[8:10] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Services</div>{% for cls in page.classifieds[10:12] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+</div>
+
+<div class="al span-all">&#9632; Advertisement</div>
+<div class="am-ad span-all"><div class="an">{{ page.bottom_ad.advertiser }}</div><div class="at">{{ page.bottom_ad.tagline }}</div><div class="ab">{{ page.bottom_ad.body }}</div><div class="ac">{{ page.bottom_ad.contact }}</div></div>
+
+
+{% elif page.layout_type == 'editorial_page' %}
+<!-- ====== P6: EDITORIAL & WORLD - opinion + world news + TV schedule ====== -->
+<div class="mmh span-all"><div class="pn">{{ newspaper_name }}</div><div>{{ city|upper }} ED | {{ edition_date }}</div><div>Page {{ page.page_number }}</div></div>
+<div class="sh span-all"><div class="st">{{ page.section }}</div><div class="sf">{{ edition_date }}</div></div>
+
+<!-- Opinion columns - each full width -->
+{% for op in page.opinions %}
+<div class="story span-all">
+  <span class="k">Opinion &middot; {{ op.author_title }}</span>
+  <h2 class="hm" style="font-style:italic;">{{ op.headline }}</h2>
+  <div class="bl"><span class="dl">By {{ op.author }}</span></div>
+  <div class="b2"><p style="font-size:7pt;line-height:1.2;text-align:justify;">{{ op.body }}</p></div>
+</div>
+{% endfor %}
+
+<!-- World news lead -->
+<div class="story span-all">
+  <span class="k">{{ page.lead_story.category }}</span>
+  <h1 class="hm">{{ page.lead_story.headline }}</h1>
+  <p class="sub">{{ page.lead_story.subhead }}</p>
+  <div class="bl"><span class="dl">{{ page.lead_story.dateline }}:</span> By {{ page.lead_story.byline }}</div>
+  <div class="ph"><img src="https://picsum.photos/seed/world{{ page.page_number }}/500/100" alt=""/><div class="cap"><strong>BELEM:</strong> Climate summit. <em>AFP</em></div></div>
+  <div class="b2">{% for p in page.lead_story.body.split('\n\n')[:5] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+
+<!-- Side stories flow -->
+{% for story in page.side_stories %}
+<div class="story">
+  <span class="fl">{{ story.category }}</span>
+  <h2 class="hs">{{ story.headline }}</h2>
+  <div class="bl"><span class="dl">{{ story.dateline }}:</span> {{ story.byline }}</div>
+  <div class="bt">{% for p in story.body.split('\n\n')[:3] %}<p>{{ p|replace('\n', ' ') }}</p>{% endfor %}</div>
+</div>
+{% endfor %}
+
+<!-- TV Schedule -->
+<div class="tv avoid">
+  <div class="tt">&#9632; TV Schedule Tonight</div>
+  {% for time, channel, show in page.tv_schedule %}<div class="tr"><span class="time">{{ time }}</span><span>{{ channel }}</span><span>{{ show }}</span></div>{% endfor %}
+</div>
+
+<!-- Briefs -->
+{% for brief in page.must_read_briefs %}
+<div class="story"><h3 class="hb">{{ brief.headline }}</h3><div class="bt"><p>{{ brief.body }}</p></div></div>
+{% endfor %}
+
+<!-- Classifieds -->
+<div class="cb avoid">
+  <div class="ch">&#9632; Classifieds</div>
+  <div class="cc">Property</div>{% for cls in page.classifieds[:2] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+  <div class="cc">Jobs</div>{% for cls in page.classifieds[2:4] %}<div class="ci">{{ cls.text }}</div>{% endfor %}
+</div>
+
+<!-- P6: NO bottom banner. Small inline ad + more briefs -->
+<div class="am-ad avoid">
+  <div class="an">{{ page.bottom_ad.advertiser }}</div>
+  <div class="at">{{ page.bottom_ad.tagline }}</div>
+  <div class="ab">{{ page.bottom_ad.body }}</div>
+  <div class="ac">{{ page.bottom_ad.contact }}</div>
+</div>
+
+{% for brief in page.must_read_briefs[10:] %}
+<div class="story"><h3 class="hb">{{ brief.headline }}</h3><div class="bt"><p>{{ brief.body }}</p></div></div>
+{% endfor %}
+
+{% endif %}
+
+</div>
+{% endfor %}
+</body>
+</html>

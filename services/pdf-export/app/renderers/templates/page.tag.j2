@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<page trim_width="{{ trim_width_pt }}" trim_height="{{ trim_height_pt }}">
+{% for comp in components %}
+  <box id="{{ comp.id }}" type="{{ comp.component_type.value }}">
+    <geometry x="{{ comp.x }}" y="{{ comp.y }}"
+              width="{{ comp.width }}" height="{{ comp.height }}"
+              z_index="{{ comp.z_index }}"/>
+{% if comp.style %}
+    <style>
+{% for key, value in comp.style.items() %}
+      <attr name="{{ key }}" value="{{ value }}"/>
+{% endfor %}
+    </style>
+{% endif %}
+{% if comp.component_type.value == 'story' %}
+    <content type="text" ref_id="{{ comp.ref_id }}"/>
+{% elif comp.component_type.value == 'image' %}
+    <content type="picture" ref_id="{{ comp.ref_id }}"/>
+{% elif comp.component_type.value == 'ad' %}
+    <content type="advertisement" ref_id="{{ comp.ref_id }}"/>
+{% endif %}
+  </box>
+{% endfor %}
+</page>

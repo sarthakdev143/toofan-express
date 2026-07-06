@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: toofan-config
+  namespace: toofan-express
+data:
+  TOOFAN_ENVIRONMENT: production
+  TOOFAN_LOG_LEVEL: INFO
+  TOOFAN_DATABASE_URL: postgresql+psycopg://toofan:toofan@postgres:5432/toofan
+  TOOFAN_REDIS_URL: redis://redis:6379/0
+  TOOFAN_KAFKA_BROKERS: kafka:9092
+  USE_MOCK: "false"
+  CMS_API_URL: https://cms.patrika.com/api/v1
+  LAYOUTX_API_URL: https://layoutx.patrika.com/api/v1
