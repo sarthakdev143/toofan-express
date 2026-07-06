@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: toofan-express
+  labels:
+    app.kubernetes.io/part-of: toofan-express
+    environment: production

@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: layout-engine
+  namespace: toofan-express
+spec:
+  replicas: 5  # More replicas for solver-heavy workload
+  selector:
+    matchLabels:
+      app: layout-engine
+  template:
+    metadata:
+      labels:
+        app: layout-engine
+    spec:
+      containers:
+        - name: layout-engine
+          image: ECR_REGISTRY/toofan/layout-engine:latest
+          ports:
+            - containerPort: 8003
+          envFrom:
+            - configMapRef:
+                name: toofan-config
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: 2000m
+              memory: 4Gi
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: layout-engine
+  namespace: toofan-express
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: layout-engine
+  minReplicas: 3
+  maxReplicas: 20
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: layout-engine
+  namespace: toofan-express
+spec:
+  selector:
+    app: layout-engine
+  ports:
+    - port: 80
+      targetPort: 8003
