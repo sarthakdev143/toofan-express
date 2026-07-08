@@ -51,9 +51,9 @@ def init_engine(database_url: str, *, echo: bool = False) -> "async_sessionmaker
 
 async def get_session() -> AsyncIterator[AsyncSession]:
     """FastAPI dependency that yields an `AsyncSession`."""
-    from toofan_shared.config import get_settings
+    from toofan_shared.config import settings
 
-    factory = init_engine(get_settings().database_url)
+    factory = init_engine(settings.database_url)
     async with factory() as session:
         try:
             yield session
@@ -66,9 +66,9 @@ async def get_session() -> AsyncIterator[AsyncSession]:
 @asynccontextmanager
 async def session_scope() -> AsyncIterator[AsyncSession]:
     """Standalone async session for use outside FastAPI (agents, workers)."""
-    from toofan_shared.config import get_settings
+    from toofan_shared.config import settings
 
-    factory = init_engine(get_settings().database_url)
+    factory = init_engine(settings.database_url)
     async with factory() as session:
         try:
             yield session
