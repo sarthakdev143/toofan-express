@@ -10,7 +10,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import UUID
 
 from toofan_shared.db import Base
-from toofan_shared.models._mixins import PortableUUID, UUIDPKMixin, TimestampMixin
+from toofan_shared.models._mixins import UUIDPKMixin, TimestampMixin
 
 
 class BookingStatus(str, enum.Enum):
@@ -40,7 +40,7 @@ class Ad(UUIDPKMixin, TimestampMixin, Base):
     is_classified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     # Optional link to the page_component once placed
     page_id: Mapped[uuid.UUID | None] = mapped_column(
-        PortableUUID(), ForeignKey("pages.id"), index=True
+        UUID(as_uuid=True), ForeignKey("pages.id"), index=True
     )
     rotation_deg: Mapped[int] = mapped_column(Integer, default=0)
 

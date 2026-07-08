@@ -9,22 +9,18 @@ from __future__ import annotations
 
 import enum
 import uuid
-from typing import TYPE_CHECKING
 
 from sqlalchemy import Enum, Float, ForeignKey, Integer, JSON, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID
 
 from toofan_shared.db import Base
-from toofan_shared.models._mixins import PortableUUID, UUIDPKMixin, TimestampMixin
-
-if TYPE_CHECKING:
-    from toofan_shared.models.edition import Edition
+from toofan_shared.models._mixins import UUIDPKMixin, TimestampMixin
 
 
 class PageStatus(str, enum.Enum):
     EMPTY = "empty"
-    AUTO_LAITOUT = "auto_laid"
+    AUTO_LAIID = "auto_laid"
     EDITED = "edited"
     LOCKED = "locked"
     FINALISED = "finalised"
@@ -44,7 +40,7 @@ class Page(UUIDPKMixin, TimestampMixin, Base):
     __tablename__ = "pages"
 
     edition_id: Mapped[uuid.UUID] = mapped_column(
-        PortableUUID(), ForeignKey("editions.id", ondelete="CASCADE"), index=True
+        UUID(as_uuid=True), ForeignKey("editions.id", ondelete="CASCADE"), index=True
     )
     page_number: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[PageStatus] = mapped_column(
@@ -59,7 +55,7 @@ class Page(UUIDPKMixin, TimestampMixin, Base):
     # Solver metadata: runtime_ms, status, constraints_violated, etc.
     solver_metadata: Mapped[dict | None] = mapped_column(JSON)
 
-    edition: Mapped["Edition"] = relationship(back_populates="pages")
+    edition: Mapped[object] = relationship(back_populates="pages")
     components: Mapped[list["PageComponent"]] = relationship(
         back_populates="page", cascade="all, delete-orphan"
     )
@@ -72,13 +68,13 @@ class PageComponent(UUIDPKMixin, TimestampMixin, Base):
     __tablename__ = "page_components"
 
     page_id: Mapped[uuid.UUID] = mapped_column(
-        PortableUUID(), ForeignKey("pages.id", ondelete="CASCADE"), index=True
+        UUID(as_uuid=True), ForeignKey("pages.id", ondelete="CASCADE"), index=True
     )
     component_type: Mapped[ComponentType] = mapped_column(
         Enum(ComponentType, name="component_type"), nullable=False
     )
     # Reference to the underlying entity (story_id, image_id, ad_id)
-    ref_id: Mapped[uuid.UUID | None] = mapped_column(PortableUUID(), index=True)
+    ref_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), index=True)
     # Absolute geometry in points
     x: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     y: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
