@@ -2,6 +2,7 @@ from toofan_shared.models.story import Story, StoryImage, StoryStatus, Priority,
 from toofan_shared.models.edition import Edition, EditionStatus
 from toofan_shared.models.page import Page, PageComponent, PageStatus, ComponentType
 from toofan_shared.models.ad import Ad, BookingStatus
+from toofan_shared.models.user import User, RoleModel, Role, AuditLog, user_roles
 
 __all__ = [
     # Story
@@ -12,4 +13,6 @@ __all__ = [
     "Page", "PageComponent", "PageStatus", "ComponentType",
     # Ad
     "Ad", "BookingStatus",
+    # User / RBAC
+    "User", "RoleModel", "Role", "AuditLog", "user_roles",
 ]
