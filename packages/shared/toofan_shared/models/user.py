@@ -13,12 +13,12 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, String, Table, Column, JSON
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, String, Table, Column
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID
 
 from toofan_shared.db import Base
-from toofan_shared.models._mixins import PortableUUID, UUIDPKMixin, TimestampMixin
+from toofan_shared.models._mixins import UUIDPKMixin, TimestampMixin
 
 
 class Role(str, enum.Enum):
@@ -33,8 +33,8 @@ class Role(str, enum.Enum):
 user_roles = Table(
     "user_roles",
     Base.metadata,
-    Column("user_id", PortableUUID(), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
-    Column("role_id", PortableUUID(), ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True),
+    Column("user_id", UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("role_id", UUID(as_uuid=True), ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True),
 )
 
 
@@ -48,7 +48,7 @@ class User(UUIDPKMixin, TimestampMixin, Base):
     is_2fa_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Beats / sections this user can edit (empty = all)
-    assigned_sections: Mapped[list] = mapped_column(JSON, default=list)
+    assigned_sections: Mapped[list[str]] = mapped_column(default=list)
 
     roles: Mapped[list["RoleModel"]] = relationship(secondary=user_roles, back_populates="users")
 
@@ -71,7 +71,7 @@ class AuditLog(UUIDPKMixin, TimestampMixin, Base):
     __tablename__ = "audit_logs"
 
     user_id: Mapped[uuid.UUID | None] = mapped_column(
-        PortableUUID(), ForeignKey("users.id"), index=True
+        UUID(as_uuid=True), ForeignKey("users.id"), index=True
     )
     action: Mapped[str] = mapped_column(String(64), index=True, nullable=False)  # create, update, delete, login, ...
     resource_type: Mapped[str] = mapped_column(String(64), index=True)
@@ -79,8 +79,8 @@ class AuditLog(UUIDPKMixin, TimestampMixin, Base):
     ip_address: Mapped[str | None] = mapped_column(String(45))
     user_agent: Mapped[str | None] = mapped_column(String(512))
     # Before/after diff (JSON)
-    before: Mapped[dict | None] = mapped_column(JSON, default=None)
-    after: Mapped[dict | None] = mapped_column(JSON, default=None)
+    before: Mapped[dict | None] = mapped_column(default=None)
+    after: Mapped[dict | None] = mapped_column(default=None)
     # Correlation ID for tracing across services
     trace_id: Mapped[str | None] = mapped_column(String(64), index=True)
 
