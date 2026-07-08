@@ -4,16 +4,12 @@ from __future__ import annotations
 import enum
 import uuid
 from datetime import date
-from typing import TYPE_CHECKING
 
 from sqlalchemy import Date, Enum, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from toofan_shared.db import Base
 from toofan_shared.models._mixins import UUIDPKMixin, TimestampMixin
-
-if TYPE_CHECKING:
-    from toofan_shared.models.page import Page
 
 
 class EditionStatus(str, enum.Enum):
@@ -42,7 +38,7 @@ class Edition(UUIDPKMixin, TimestampMixin, Base):
     )
     total_pages: Mapped[int] = mapped_column(default=0)
 
-    pages: Mapped[list["Page"]] = relationship(back_populates="edition", cascade="all, delete-orphan")
+    pages: Mapped[list] = relationship(back_populates="edition", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<Edition {self.city} {self.edition_date} [{self.status.value}]>"
