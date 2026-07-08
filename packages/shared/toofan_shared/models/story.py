@@ -15,7 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID
 
 from toofan_shared.db import Base
-from toofan_shared.models._mixins import PortableUUID, UUIDPKMixin, TimestampMixin
+from toofan_shared.models._mixins import UUIDPKMixin, TimestampMixin
 
 
 class StoryStatus(str, enum.Enum):
@@ -72,7 +72,7 @@ class Story(UUIDPKMixin, TimestampMixin, Base):
     preferred_page: Mapped[int | None] = mapped_column(Integer)
 
     edition_id: Mapped[uuid.UUID | None] = mapped_column(
-        PortableUUID(), ForeignKey("editions.id"), index=True
+        UUID(as_uuid=True), ForeignKey("editions.id"), index=True
     )
 
     images: Mapped[list["StoryImage"]] = relationship(
@@ -80,17 +80,14 @@ class Story(UUIDPKMixin, TimestampMixin, Base):
     )
 
     def __repr__(self) -> str:
-        try:
-            return f"<Story {self.headline[:40]!r} [{self.status.value}]>"
-        except Exception:
-            return f"<Story id={getattr(self, 'id', '?')}>"
+        return f"<Story {self.headline[:40]!r} [{self.status.value}]>"
 
 
 class StoryImage(UUIDPKMixin, TimestampMixin, Base):
     __tablename__ = "story_images"
 
     story_id: Mapped[uuid.UUID] = mapped_column(
-        PortableUUID(), ForeignKey("stories.id", ondelete="CASCADE"), index=True
+        UUID(as_uuid=True), ForeignKey("stories.id", ondelete="CASCADE"), index=True
     )
     image_id: Mapped[str | None] = mapped_column(String(64))  # external ID
     s3_key: Mapped[str] = mapped_column(String(512), nullable=False)
