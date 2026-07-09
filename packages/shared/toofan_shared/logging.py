@@ -22,6 +22,7 @@ def setup_logging(service_name: str | None = None) -> None:
     shared_processors: list = [
         structlog.contextvars.merge_contextvars,
         structlog.stdlib.add_log_level,
+        structlog.stdlib.add_logger_name,
         timestamper,
         structlog.processors.StackInfoRenderer(),
         structlog.processors.format_exc_info,
@@ -40,7 +41,7 @@ def setup_logging(service_name: str | None = None) -> None:
         ),
         context_class=dict,
         logger_factory=structlog.PrintLoggerFactory(file=sys.stderr),
-        cache_logger_on_first_use=False,
+        cache_logger_on_first_use=True,
     )
 
     # Bridge stdlib logging
