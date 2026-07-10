@@ -7,7 +7,6 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from toofan_shared.db import get_session
 from toofan_shared.events import Event, Topics, get_event_bus
@@ -23,7 +22,7 @@ log = get_logger(__name__)
 async def create_story(
     payload: StoryCreate,
     session: AsyncSession = Depends(get_session),
-) -> StoryOut:
+) -> Story:
     """Submit a new story (reporter-facing)."""
     word_count = len(payload.content.split())
     story = Story(
@@ -53,11 +52,8 @@ async def create_story(
         )
     session.add(story)
     await session.flush()
-    # Eager-load images so Pydantic can serialise without async IO + refresh server defaults
-    stmt = select(Story).options(selectinload(Story.images)).where(Story.id == story.id)
-    story = (await session.execute(stmt)).scalar_one()
     log.info("story.created", story_id=str(story.id), headline=story.headline)
-    return StoryOut.model_validate(story)
+    return story
 
 
 @router.get("", response_model=list[StoryOut])
@@ -67,25 +63,23 @@ async def list_stories(
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     session: AsyncSession = Depends(get_session),
-) -> list[StoryOut]:
-    stmt = select(Story).options(selectinload(Story.images)).order_by(Story.created_at.desc())
+) -> list[Story]:
+    stmt = select(Story).order_by(Story.created_at.desc())
     if status_filter:
         stmt = stmt.where(Story.status == status_filter)
     if category:
         stmt = stmt.where(Story.category == category.lower())
     stmt = stmt.limit(limit).offset(offset)
     result = await session.execute(stmt)
-    return [StoryOut.model_validate(s) for s in result.scalars().all()]
+    return list(result.scalars().all())
 
 
 @router.get("/{story_id}", response_model=StoryOut)
-async def get_story(story_id: uuid.UUID, session: AsyncSession = Depends(get_session)) -> StoryOut:
-    stmt = select(Story).options(selectinload(Story.images)).where(Story.id == story_id)
-    result = await session.execute(stmt)
-    story = result.scalar_one_or_none()
+async def get_story(story_id: uuid.UUID, session: AsyncSession = Depends(get_session)) -> Story:
+    story = await session.get(Story, story_id)
     if not story:
         raise HTTPException(status_code=404, detail="Story not found")
-    return StoryOut.model_validate(story)
+    return story
 
 
 @router.patch("/{story_id}", response_model=StoryOut)
@@ -93,10 +87,8 @@ async def update_story(
     story_id: uuid.UUID,
     payload: StoryUpdate,
     session: AsyncSession = Depends(get_session),
-) -> StoryOut:
-    stmt = select(Story).options(selectinload(Story.images)).where(Story.id == story_id)
-    result = await session.execute(stmt)
-    story = result.scalar_one_or_none()
+) -> Story:
+    story = await session.get(Story, story_id)
     if not story:
         raise HTTPException(status_code=404, detail="Story not found")
     update_data = payload.model_dump(exclude_unset=True)
@@ -105,21 +97,16 @@ async def update_story(
     for k, v in update_data.items():
         setattr(story, k, v)
     await session.flush()
-    # Re-fetch to refresh updated_at
-    stmt2 = select(Story).options(selectinload(Story.images)).where(Story.id == story_id)
-    story = (await session.execute(stmt2)).scalar_one()
     log.info("story.updated", story_id=str(story.id))
-    return StoryOut.model_validate(story)
+    return story
 
 
 @router.post("/{story_id}/submit", response_model=StoryOut)
 async def submit_story(
     story_id: uuid.UUID,
     session: AsyncSession = Depends(get_session),
-) -> StoryOut:
-    stmt = select(Story).options(selectinload(Story.images)).where(Story.id == story_id)
-    result = await session.execute(stmt)
-    story = result.scalar_one_or_none()
+) -> Story:
+    story = await session.get(Story, story_id)
     if not story:
         raise HTTPException(status_code=404, detail="Story not found")
     if story.status != StoryStatus.DRAFT:
@@ -127,9 +114,6 @@ async def submit_story(
     story.status = StoryStatus.SUBMITTED
     story.published_at = datetime.now(timezone.utc)
     await session.flush()
-    # Re-fetch to refresh updated_at and any other server-side defaults
-    stmt2 = select(Story).options(selectinload(Story.images)).where(Story.id == story_id)
-    story = (await session.execute(stmt2)).scalar_one()
 
     # Emit event for downstream services (Editorial Palette, Agent Orchestrator)
     bus = get_event_bus()
@@ -139,5 +123,4 @@ async def submit_story(
         source="content-intake",
     ))
     log.info("story.submitted", story_id=str(story.id), topic=Topics.STORY_SUBMITTED)
-    # Return as Pydantic model so the session can be closed before serialization
-    return StoryOut.model_validate(story)
+    return story
