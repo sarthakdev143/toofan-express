@@ -41,11 +41,7 @@ class ScoringService:
 
         # 2. Recency — full marks if <2h old, decays linearly to 0 at 24h
         if story.published_at:
-            # Handle both tz-aware and tz-naive datetimes (SQLite returns naive)
-            pub = story.published_at
-            if pub.tzinfo is None:
-                pub = pub.replace(tzinfo=timezone.utc)
-            age = datetime.now(timezone.utc) - pub
+            age = datetime.now(timezone.utc) - story.published_at
             if age < timedelta(hours=2):
                 recency = 25
             elif age < timedelta(hours=24):
