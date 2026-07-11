@@ -4,17 +4,25 @@ from __future__ import annotations
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from toofan_shared.db import get_session
+from toofan_shared.events import Event, Topics, get_event_bus
 from toofan_shared.logging import get_logger
 from toofan_shared.models.story import Story, StoryStatus
-from toofan_shared.schemas.story import StoryOut, StoryUpdate
+from toofan_shared.schemas.story import StoryOut
 from app.services.scoring import ScoringService
 
 router = APIRouter()
 log = get_logger(__name__)
+
+
+class AssignRequest(BaseModel):
+    page_id: uuid.UUID
+    deck_type: str | None = None
+    preferred_page: int | None = Field(default=None, ge=1)
 
 
 @router.get("/stories", response_model=list[StoryOut])
@@ -24,7 +32,6 @@ async def list_palette(
     limit: int = Query(default=50, ge=1, le=100),
     session: AsyncSession = Depends(get_session),
 ) -> list[Story]:
-    """List submitted stories sorted by score (descending)."""
     stmt = (
         select(Story)
         .where(Story.status == StoryStatus.SUBMITTED, Story.score >= min_score)
@@ -49,4 +56,34 @@ async def rescore_story(
     story.score = service.score(story)
     await session.flush()
     log.info("story.rescored", story_id=str(story.id), score=story.score)
+    return story
+
+
+@router.post("/stories/{story_id}/assign", response_model=StoryOut)
+async def assign_story_to_page(
+    story_id: uuid.UUID,
+    payload: AssignRequest,
+    session: AsyncSession = Depends(get_session),
+) -> Story:
+    """Mark a story as assigned to a specific page (triggers layout request)."""
+    story = await session.get(Story, story_id)
+    if not story:
+        raise HTTPException(status_code=404, detail="Story not found")
+    if story.status != StoryStatus.SUBMITTED:
+        raise HTTPException(status_code=409, detail=f"Story is in {story.status.value} state")
+    story.status = StoryStatus.APPROVED
+    story.preferred_page = payload.preferred_page or story.preferred_page
+    await session.flush()
+
+    bus = get_event_bus()
+    await bus.publish(Event(
+        topic=Topics.STORY_ASSIGNED,
+        payload={
+            "story_id": str(story.id),
+            "page_id": str(payload.page_id),
+            "deck_type": payload.deck_type or (story.deck_type.value if story.deck_type else None),
+        },
+        source="editorial-palette",
+    ))
+    log.info("story.assigned", story_id=str(story.id), page_id=str(payload.page_id))
     return story
