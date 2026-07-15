@@ -1,9 +1,4 @@
-"""Layout Engine Service (M3).
-
-Runs OR-Tools constraint solver to pack stories, images, and ads onto a
-page without overlap. Falls back to a first-fit-decreasing heuristic if
-the solver times out or returns infeasible.
-"""
+"""Layout Engine Service (M3) - with metrics."""
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -17,6 +12,7 @@ from toofan_shared.http import register_exception_handlers
 from toofan_shared.logging import setup_logging, get_logger
 
 from app.api import layout, health
+from app.metrics import register_metrics
 
 
 @asynccontextmanager
@@ -46,6 +42,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     register_exception_handlers(app)
+    register_metrics(app)
     app.include_router(health.router, prefix="/health", tags=["health"])
     app.include_router(layout.router, prefix="/api/v1/layout", tags=["layout"])
     return app
