@@ -1,4 +1,4 @@
-"""Layout Engine Service (M3) - with metrics."""
+"""Layout Engine Service (M3) - with metrics and event handlers."""
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -12,6 +12,7 @@ from toofan_shared.http import register_exception_handlers
 from toofan_shared.logging import setup_logging, get_logger
 
 from app.api import layout, health
+from app.handlers import register_handlers
 from app.metrics import register_metrics
 
 
@@ -21,6 +22,7 @@ async def lifespan(app: FastAPI):
     log = get_logger(__name__)
     bus = get_event_bus()
     await bus.start()
+    register_handlers()
     log.info("service.starting", service="layout-engine")
     yield
     await bus.stop()
