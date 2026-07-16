@@ -1,4 +1,4 @@
-"""Page Editor Service (M4) - with event handlers."""
+"""Page Editor Service (M4) - with SSE + event handlers."""
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -11,7 +11,7 @@ from toofan_shared.events import get_event_bus
 from toofan_shared.http import register_exception_handlers
 from toofan_shared.logging import setup_logging, get_logger
 
-from app.api import pages, components, locks, health
+from app.api import pages, components, locks, sse, health
 from app.handlers import register_handlers
 
 
@@ -47,6 +47,7 @@ def create_app() -> FastAPI:
     app.include_router(pages.router, prefix="/api/v1/pages", tags=["pages"])
     app.include_router(components.router, prefix="/api/v1/pages/{page_id}/components", tags=["components"])
     app.include_router(locks.router, prefix="/api/v1/pages/{page_id}/lock", tags=["locks"])
+    app.include_router(sse.router, prefix="/api/v1/pages", tags=["sse"])
     return app
 
 

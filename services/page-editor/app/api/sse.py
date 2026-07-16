@@ -26,45 +26,31 @@ CHANNEL_NAME = "toofan:page_events"
 
 
 async def _event_stream(page_id: str) -> AsyncIterator[str]:
-    """Subscribe to Redis pub/sub for events on this page's channel.
-
-    Falls back to keepalive-only mode when Redis is unavailable (dev mode).
-    """
+    """Subscribe to Redis pub/sub for events on this page's channel."""
     redis = await get_redis()
-    pubsub = None
+    pubsub = redis.pubsub()
     channel = f"{CHANNEL_NAME}:{page_id}"
+    await pubsub.subscribe(channel)
 
-    if redis is not None:
-        pubsub = redis.pubsub()
-        await pubsub.subscribe(channel)
-
-    log.info("sse.subscribed", channel=channel, redis=redis is not None)
+    log.info("sse.subscribed", channel=channel)
     try:
         # Initial keepalive
         yield ": connected\n\n"
 
         while True:
-            if pubsub is not None:
-                msg = await pubsub.get_message(ignore_subscribe_messages=True, timeout=15.0)
-                if msg is None:
-                    yield ": keepalive\n\n"
-                    continue
-                if msg.get("type") == "message":
-                    data = msg["data"]
-                    yield f"event: page_update\ndata: {data}\n\n"
-            else:
-                # No Redis — just keep the connection alive
-                await asyncio.sleep(15.0)
+            msg = await pubsub.get_message(ignore_subscribe_messages=True, timeout=15.0)
+            if msg is None:
+                # Send keepalive comment
                 yield ": keepalive\n\n"
+                continue
+            if msg.get("type") == "message":
+                data = msg["data"]
+                yield f"event: page_update\ndata: {data}\n\n"
     except asyncio.CancelledError:
         log.info("sse.cancelled", channel=channel)
     finally:
-        if pubsub is not None:
-            try:
-                await pubsub.unsubscribe(channel)
-                await pubsub.close()
-            except Exception:
-                pass
+        await pubsub.unsubscribe(channel)
+        await pubsub.close()
         log.info("sse.unsubscribed", channel=channel)
 
 
@@ -85,9 +71,6 @@ async def page_events(page_id: uuid.UUID):
 async def broadcast_page_event(page_id: str, event_type: str, payload: dict) -> None:
     """Publish an event to all subscribers of a page's SSE channel."""
     redis = await get_redis()
-    if redis is None:
-        log.debug("sse.broadcast.skipped", reason="no_redis", event=event_type)
-        return
     channel = f"{CHANNEL_NAME}:{page_id}"
     msg = json.dumps({"event": event_type, "payload": payload})
     await redis.publish(channel, msg)
