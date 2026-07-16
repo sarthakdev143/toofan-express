@@ -1,4 +1,4 @@
-"""Page CRUD endpoints."""
+"""Page CRUD endpoints (updated to emit finalise event)."""
 from __future__ import annotations
 
 import uuid
@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from toofan_shared.db import get_session
+from toofan_shared.events import Event, Topics, get_event_bus
 from toofan_shared.logging import get_logger
 from toofan_shared.models.page import Page, PageStatus
 from toofan_shared.schemas.page import PageOut
@@ -52,10 +53,9 @@ async def finalise_page(
     page = result.scalar_one_or_none()
     if not page:
         raise HTTPException(status_code=404, detail="Page not found")
-    if page.status != PageStatus.EDITED and page.status != PageStatus.AUTO_LAITOUT:
+    if page.status not in (PageStatus.EDITED, PageStatus.AUTO_LAITOUT):
         raise HTTPException(status_code=409, detail=f"Cannot finalise page in {page.status.value} state")
     page.status = PageStatus.FINALISED
-    # Snapshot the layout for undo/restore
     page.layout_snapshot = {
         "components": [
             {
@@ -67,5 +67,15 @@ async def finalise_page(
         ]
     }
     await session.flush()
+
+    bus = get_event_bus()
+    await bus.publish(Event(
+        topic=Topics.PAGE_FINALISED,
+        payload={
+            "page_id": str(page.id),
+            "story_count": sum(1 for c in page.components if c.component_type.value == "story"),
+        },
+        source="page-editor",
+    ))
     log.info("page.finalised", page_id=str(page.id))
     return page
