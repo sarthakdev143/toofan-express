@@ -1,4 +1,9 @@
-"""Page Editor Service (M4) - with SSE + event handlers."""
+"""Page Editor Service (M4).
+
+Backend for the drag-and-drop page editor UI. Handles page-level CRUD,
+distributed locking via Redis, and component-level edits with reverse
+sync to the CMS via events.
+"""
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -11,8 +16,7 @@ from toofan_shared.events import get_event_bus
 from toofan_shared.http import register_exception_handlers
 from toofan_shared.logging import setup_logging, get_logger
 
-from app.api import pages, components, locks, sse, health
-from app.handlers import register_handlers
+from app.api import pages, components, locks, health
 
 
 @asynccontextmanager
@@ -21,7 +25,6 @@ async def lifespan(app: FastAPI):
     log = get_logger(__name__)
     bus = get_event_bus()
     await bus.start()
-    register_handlers()
     log.info("service.starting", service="page-editor")
     yield
     await bus.stop()
@@ -47,7 +50,6 @@ def create_app() -> FastAPI:
     app.include_router(pages.router, prefix="/api/v1/pages", tags=["pages"])
     app.include_router(components.router, prefix="/api/v1/pages/{page_id}/components", tags=["components"])
     app.include_router(locks.router, prefix="/api/v1/pages/{page_id}/lock", tags=["locks"])
-    app.include_router(sse.router, prefix="/api/v1/pages", tags=["sse"])
     return app
 
 
