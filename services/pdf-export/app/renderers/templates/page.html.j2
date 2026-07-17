@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<title>Toofan Express - Page {{ page.id }}</title>
+<title>Page {{ page.id }}</title>
 <style>
   @page {
     size: {{ trim_width_mm }}mm {{ trim_height_mm }}mm;
@@ -10,100 +10,47 @@
     marks: crop cross;
     bleed: {{ bleed_mm }}mm;
   }
-  * { box-sizing: border-box; }
   body {
     margin: 0;
     padding: 0;
-    font-family: "Times New Roman", "Liberation Serif", serif;
+    font-family: "Times New Roman", serif;
     background: white;
-    color: #000;
-    font-size: 10pt;
-    line-height: 1.4;
   }
   .page {
     position: relative;
     width: {{ trim_width_mm }}mm;
     height: {{ trim_height_mm }}mm;
-    background: #fff;
   }
-  .masthead {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 50pt;
-    background: #000;
-    color: #fff;
-    text-align: center;
-    padding: 12pt 0;
-    font-family: "Helvetica", "Liberation Sans", sans-serif;
-  }
-  .masthead .title { font-size: 28pt; font-weight: bold; letter-spacing: 4pt; }
-  .masthead .meta { font-size: 9pt; margin-top: 2pt; }
   .component {
     position: absolute;
+    box-sizing: border-box;
     overflow: hidden;
-    padding: 4pt;
-    border: 0.5pt solid #ccc;
   }
-  .story { background: #fff; }
+  .story { background: #fff; color: #000; }
   .image { background: #eee; }
-  .ad { background: #f8f8f8; border: 1pt dashed #999; }
-  .story .headline {
-    font-family: "Helvetica", "Liberation Sans", sans-serif;
+  .ad { background: #f8f8f8; border: 1px solid #ccc; }
+  .headline {
+    font-family: "Helvetica", sans-serif;
     font-weight: bold;
     color: #000;
-    margin-bottom: 4pt;
-    line-height: 1.15;
-  }
-  .story .byline {
-    font-family: "Helvetica", "Liberation Sans", sans-serif;
-    font-size: 8pt;
-    color: #444;
-    font-style: italic;
-    margin-bottom: 6pt;
-  }
-  .story .body {
-    text-align: justify;
-    hyphens: auto;
-  }
-  .story .body p { margin: 0 0 6pt 0; }
-  .ad .label {
-    font-family: "Helvetica", sans-serif;
-    font-size: 8pt;
-    color: #888;
-    text-align: center;
-    margin-top: 40%;
   }
 </style>
 </head>
 <body>
 <div class="page">
-  <div class="masthead">
-    <div class="title">TOOFAN EXPRESS</div>
-    <div class="meta">Jaipur Edition - {{ page.page_number }} - Demo Print Run</div>
-  </div>
 {% for comp in components %}
-  <div class="component {{ comp.component_type_value }}"
+  <div class="component {{ comp.component_type.value }}"
        style="left: {{ comp.x }}pt; top: {{ comp.y }}pt;
               width: {{ comp.width }}pt; height: {{ comp.height }}pt;
               z-index: {{ comp.z_index }};">
-{% if comp.component_type_value == 'story' and comp.story %}
-    <div class="headline" style="font-size: {{ [14, (comp.width / 12)|int, 28] | sort | first }}pt;">
-      {{ comp.story.headline }}
-    </div>
-    <div class="byline">By {{ comp.story.byline }} - {{ comp.story.category | upper }}</div>
-    <div class="body">
-      {% for paragraph in comp.story.content.split('. ') %}
-      <p>{{ paragraph }}.</p>
-      {% endfor %}
-    </div>
-{% elif comp.component_type_value == 'image' %}
-    <div style="background: #ddd; width: 100%; height: 70%; display: flex; align-items: center; justify-content: center; color: #666;">
-      [IMAGE PLACEHOLDER]
-    </div>
-{% elif comp.component_type_value == 'ad' %}
-    <div class="label">ADVERTISEMENT</div>
-{% else %}
-    <div>{{ comp.component_type_value }}</div>
+{% if comp.component_type.value == 'story' %}
+    <div class="headline">Story {{ comp.ref_id }}</div>
+    <p>Story body text would be fetched from the CMS and rendered here.</p>
+{% elif comp.component_type.value == 'image' %}
+    <img src="https://via.placeholder.com/{{ comp.width }}x{{ comp.height }}"
+         alt="Image {{ comp.ref_id }}"/>
+{% elif comp.component_type.value == 'ad' %}
+    <div>Advertisement {{ comp.ref_id }}</div>
 {% endif %}
   </div>
 {% endfor %}
