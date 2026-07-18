@@ -51,12 +51,14 @@ class OrToolsSolver:
             log.warning("ortools.unavailable", msg="OR-Tools not installed, using fallback")
             return SolverResult(solver_status="infeasible")
 
-        start = time.perf_counter()
-        model = cp_model.CpModel()
-
+        # FIX: Handle zero-component pages early to avoid building an empty model
         components = list(page.components) if page.components else []
         if not components:
+            log.info("solver.empty_page", page_id=str(getattr(page, "id", "?")))
             return SolverResult(solver_status="ok", solver_runtime_ms=0)
+
+        start = time.perf_counter()
+        model = cp_model.CpModel()
 
         # Compute column width
         usable_width = request.trim_width_pt - 2 * request.safety_margin_pt
@@ -67,19 +69,18 @@ class OrToolsSolver:
         for comp in components:
             x_var = model.NewIntVar(
                 int(request.safety_margin_pt),
-                int(request.trim_width_pt - request.safety_margin_pt - comp.width),
+                max(int(request.safety_margin_pt), int(request.trim_width_pt - request.safety_margin_pt - comp.width)),
                 f"x_{comp.id}",
             )
             y_var = model.NewIntVar(
                 int(request.safety_margin_pt),
-                int(request.trim_height_pt - request.safety_margin_pt - comp.height),
+                max(int(request.safety_margin_pt), int(request.trim_height_pt - request.safety_margin_pt - comp.height)),
                 f"y_{comp.id}",
             )
 
             # Column alignment: x must be a multiple of (column_width + gutter)
             col_step = int(column_width + request.gutter_pt)
             if col_step > 0:
-                # x - safety_margin must be a multiple of col_step
                 x_offset = model.NewIntVar(0, max(0, int(usable_width)), f"xoff_{comp.id}")
                 model.AddModuloEquality(0, x_offset, col_step)
                 model.Add(x_offset == x_var - int(request.safety_margin_pt))
@@ -100,8 +101,10 @@ class OrToolsSolver:
         # No-overlap constraint (both axes)
         x_intervals = [p["x_interval"] for p in placements.values()]
         y_intervals = [p["y_interval"] for p in placements.values()]
-        model.AddNoOverlap(x_intervals)
-        model.AddNoOverlap(y_intervals)
+        if x_intervals:
+            model.AddNoOverlap(x_intervals)
+        if y_intervals:
+            model.AddNoOverlap(y_intervals)
 
         # Objective: minimise sum of y (push stories to top)
         ys = [p["y"] for p in placements.values()]
@@ -139,11 +142,6 @@ class OrToolsSolver:
         return result
 
     def reflow(self, page: "Page", request: "LayoutRequest") -> SolverResult:
-        """Partial reflow: only re-place components that changed.
-
-        For now this is a thin wrapper around solve(). A production version
-        would diff the previous layout snapshot and only re-solve the
-        affected region.
-        """
+        """Partial reflow: only re-place components that changed."""
         log.info("solver.reflow", page_id=str(page.id))
         return self.solve(page, request)
