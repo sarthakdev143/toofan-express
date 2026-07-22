@@ -32,7 +32,7 @@ async def list_rules(session: AsyncSession = Depends(get_session)) -> list[dict]
     return [
         {
             "name": "solver_timeout_rate",
-            "metric": "rate(toofan_layout_solver_requests_total{status=\"timeout\"}[5m])",
+            "metric": "rate(toofan_layout_solver_requests_total{status="timeout"}[5m])",
             "threshold": 0.1,
             "operator": ">",
             "severity": "critical",
@@ -48,7 +48,7 @@ async def list_rules(session: AsyncSession = Depends(get_session)) -> list[dict]
         },
         {
             "name": "hotfolder_delivery_failure",
-            "metric": "rate(toofan_hotfolder_deliveries_total{status=\"failed\"}[5m])",
+            "metric": "rate(toofan_hotfolder_deliveries_total{status="failed"}[5m])",
             "threshold": 0.0,
             "operator": ">",
             "severity": "critical",
