@@ -7,7 +7,6 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from toofan_shared.db import get_session
 from toofan_shared.logging import get_logger
@@ -26,23 +25,11 @@ class UserCreate(BaseModel):
     roles: list[Role] = Field(default_factory=lambda: [Role.REPORTER])
 
 
-def _to_user_out(user: User, roles: list[Role] | None = None) -> UserOut:
-    """Build UserOut without triggering lazy loads on user.roles."""
-    return UserOut(
-        id=user.id,
-        email=user.email,
-        full_name=user.full_name,
-        is_active=user.is_active,
-        roles=roles or [],
-        last_login_at=user.last_login_at,
-    )
-
-
 @router.post("", response_model=UserOut, status_code=201)
 async def create_user(
     payload: UserCreate,
     session: AsyncSession = Depends(get_session),
-) -> UserOut:
+) -> User:
     existing = await session.scalar(select(User).where(User.email == payload.email))
     if existing:
         raise HTTPException(status_code=409, detail="Email already registered")
@@ -52,26 +39,25 @@ async def create_user(
         full_name=payload.full_name,
         password_hash=hash_password(payload.password),
     )
+    # In production: lookup RoleModel rows by name and append
     session.add(user)
     await session.flush()
-    # Re-fetch to refresh created_at/updated_at
-    user = await session.get(User, user.id)
     log.info("user.created", user_id=str(user.id), email=user.email)
-    return _to_user_out(user, roles=payload.roles)
+    return user
 
 
 @router.get("", response_model=list[UserOut])
-async def list_users(session: AsyncSession = Depends(get_session)) -> list[UserOut]:
+async def list_users(session: AsyncSession = Depends(get_session)) -> list[User]:
     result = await session.execute(select(User).order_by(User.created_at.desc()))
-    return [_to_user_out(u) for u in result.scalars().all()]
+    return list(result.scalars().all())
 
 
 @router.get("/{user_id}", response_model=UserOut)
-async def get_user(user_id: uuid.UUID, session: AsyncSession = Depends(get_session)) -> UserOut:
+async def get_user(user_id: uuid.UUID, session: AsyncSession = Depends(get_session)) -> User:
     user = await session.get(User, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-    return _to_user_out(user)
+    return user
 
 
 @router.delete("/{user_id}", status_code=204)
